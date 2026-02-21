@@ -854,28 +854,39 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
     /**
      * 自动返回导航：点击共享屏幕按钮后，自动执行两次返回操作回到 BaldPhone。
      *
-     * MIUI 投屏启动后会冻结进程，但 performGlobalAction(BACK) 是 Binder IPC，
-     * 可以在投屏启动前执行。通过延迟执行，在投屏启动后自动返回。
+     * MIUI 投屏启动后会冻结主线程，但 performGlobalAction(BACK) 是 Binder IPC，
+     * 可以从任何线程调用。使用 ScheduledExecutorService 在独立线程中执行返回操作。
      */
     private void scheduleAutoBackNavigation() {
         Log.i(TAG, ">>> 安排自动返回导航");
+
+        // 使用独立的 Executor 执行返回操作（不受主线程冻结影响）
+        ScheduledExecutorService backExecutor = Executors.newSingleThreadScheduledExecutor();
+
+        // 第一次返回：1.5秒后从投屏界面返回到 RustDesk
+        backExecutor.schedule(() -> {
+            try {
+                Log.i(TAG, ">>> [Executor] 自动返回 #1");
+                performGlobalAction(GLOBAL_ACTION_BACK);
+            } catch (Exception e) {
+                Log.e(TAG, "自动返回 #1 失败", e);
+            }
+        }, 1500, TimeUnit.MILLISECONDS);
+
+        // 第二次返回：2秒后从 RustDesk 返回到 BaldPhone
+        backExecutor.schedule(() -> {
+            try {
+                Log.i(TAG, ">>> [Executor] 自动返回 #2");
+                performGlobalAction(GLOBAL_ACTION_BACK);
+            } catch (Exception e) {
+                Log.e(TAG, "自动返回 #2 失败", e);
+            }
+            // 关闭 executor
+            backExecutor.shutdown();
+        }, 2000, TimeUnit.MILLISECONDS);
+
         // 启动定时检测（作为备用）
         scheduleServiceStartedCheck();
-
-        // 延迟执行返回操作，等待投屏启动
-        if (projectionHandler != null) {
-            // 第一次返回：从投屏界面返回到 RustDesk
-            projectionHandler.postDelayed(() -> {
-                Log.i(TAG, ">>> 自动返回 #1");
-                performGlobalAction(GLOBAL_ACTION_BACK);
-
-                // 第二次返回：从 RustDesk 返回到 BaldPhone
-                projectionHandler.postDelayed(() -> {
-                    Log.i(TAG, ">>> 自动返回 #2");
-                    performGlobalAction(GLOBAL_ACTION_BACK);
-                }, 500);
-            }, 1500); // 等待1.5秒让投屏启动
-        }
     }
 
     /**
