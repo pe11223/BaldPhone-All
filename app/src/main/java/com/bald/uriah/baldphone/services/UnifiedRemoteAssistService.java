@@ -606,11 +606,7 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                     if (performClick(node)) {
                         Log.i(TAG, ">>> 选择: " + option);
                         entireScreenModeSelected = true;
-                        lastSystemClickTime = now + 3000; // 3秒后继续
-                        // 等待 UI 更新后再点击确认按钮（增加到1秒，确保按钮文字已刷新）
-                        projectionHandler.postDelayed(() -> {
-                            clickShareScreenButton();
-                        }, 1000);
+                        lastSystemClickTime = now + 1000; // 1秒后继续（由 accessibility event 驱动）
                         for (AccessibilityNodeInfo n2 : nodes) n2.recycle();
                         return;
                     }
@@ -621,29 +617,27 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
 
         // 步骤 2: 检查是否需要点击下拉列表展开
         // MIUI 可能显示："单个应用"、"共享一个应用"、"共享一个屏幕"、"应用范围"
-        String[] dropdownTriggers = {"单个应用", "共享一个应用", "共享一个屏幕", "应用范围", "Single app", "A single app"};
-        for (String trigger : dropdownTriggers) {
-            List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(trigger);
-            if (nodes.isEmpty()) nodes = findNodesByTextRecursive(root, trigger);
-            if (!nodes.isEmpty()) {
-                Log.d(TAG, ">>> 找到下拉触发器: " + trigger + " (" + nodes.size() + " 个节点)");
-            }
-            for (AccessibilityNodeInfo node : nodes) {
-                if (performClick(node)) {
-                    Log.i(TAG, ">>> 展开共享选项: " + trigger);
-                    lastSystemClickTime = now + 2000;
-                    // 等待列表展开后重新检查
-                    projectionHandler.postDelayed(() -> {
-                        AccessibilityNodeInfo newRoot = getRootInActiveWindow();
-                        if (newRoot != null) {
-                            handleSystemDialogs(newRoot);
-                        }
-                    }, 500);
-                    for (AccessibilityNodeInfo n2 : nodes) n2.recycle();
-                    return;
+        // 注意：只有在没有看到"共享整个屏幕"选项时才点击展开
+        boolean hasEntireScreenOption = !root.findAccessibilityNodeInfosByText("共享整个屏幕").isEmpty() ||
+                                        !root.findAccessibilityNodeInfosByText("整个屏幕").isEmpty();
+        if (!hasEntireScreenOption) {
+            String[] dropdownTriggers = {"单个应用", "共享一个应用", "共享一个屏幕", "应用范围", "Single app", "A single app"};
+            for (String trigger : dropdownTriggers) {
+                List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(trigger);
+                if (nodes.isEmpty()) nodes = findNodesByTextRecursive(root, trigger);
+                if (!nodes.isEmpty()) {
+                    Log.d(TAG, ">>> 找到下拉触发器: " + trigger + " (" + nodes.size() + " 个节点)");
                 }
+                for (AccessibilityNodeInfo node : nodes) {
+                    if (performClick(node)) {
+                        Log.i(TAG, ">>> 展开共享选项: " + trigger);
+                        lastSystemClickTime = now + 1000; // 减少到1秒
+                        for (AccessibilityNodeInfo n2 : nodes) n2.recycle();
+                        return;
+                    }
+                }
+                for (AccessibilityNodeInfo n : nodes) n.recycle();
             }
-            for (AccessibilityNodeInfo n : nodes) n.recycle();
         }
 
         // 步骤 3: 点击确认按钮前，尝试从后台 RustDesk 窗口预捕获 ID/PW
@@ -651,6 +645,32 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
             tryCaptureIdPwFromAllWindows();
         }
 
+        // 先尝试点击"共享屏幕"按钮（仅 Button 类型，避免误点击下拉选项）
+        String[] shareButtons = {"共享屏幕", "Share screen"};
+        for (String btn : shareButtons) {
+            List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(btn);
+            if (nodes.isEmpty()) nodes = findNodesByTextRecursive(root, btn);
+            for (AccessibilityNodeInfo node : nodes) {
+                String cn = node.getClassName() != null ? node.getClassName().toString() : "";
+                if (cn.contains("Button") && performClick(node)) {
+                    Log.i(TAG, ">>> 点击共享按钮: " + btn);
+                    lastSystemClickTime = now + 10000;
+                    if (!capturedId.isEmpty() && !capturedPw.isEmpty()) {
+                        Log.i(TAG, ">>> ID/PW 已预捕获，直接完成流程");
+                        transitionTo(Step.FINISHED, "ID/PW已获取");
+                        cancelServiceCheckTimer();
+                        if (!smsSent) sendSmsToEmergencyContacts(capturedId, capturedPw);
+                    } else {
+                        scheduleServiceStartedCheck();
+                    }
+                    for (AccessibilityNodeInfo n2 : nodes) n2.recycle();
+                    return;
+                }
+            }
+            for (AccessibilityNodeInfo n : nodes) n.recycle();
+        }
+
+        // 备用：其他确认按钮
         String[] confirmButtons = {"立即开始", "下一步", "Start now", "Next", "允许", "Allow"};
         for (String btn : confirmButtons) {
             List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(btn);
