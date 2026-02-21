@@ -321,6 +321,7 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                     if (!node.isChecked()) {
                         // RustDesk Input 未启用，需要去设置页面开启
                         Log.i(TAG, ">>> RustDesk Input 未启用，跳转设置");
+                        cancelServiceCheckTimer(); // 进入设置流程前取消定时器
                         transitionTo(Step.LAUNCHING_SETTINGS, "待开启无障碍");
                         launchAccessibilitySettings();
                         return;
@@ -385,12 +386,43 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                 // 但系统对话框会很快弹出并覆盖 RustDesk 窗口
                 // 所以我们需要在这个短暂的时间窗口内尝试获取 ID/PW
                 // 使用短延迟多次尝试，在系统对话框弹出前获取
-                for (int attempt = 0; attempt < 10; attempt++) {
-                    try { Thread.sleep(100); } catch (InterruptedException e) { break; }
-                    tryCaptureIdPwFromAllWindows();
-                    if (!capturedId.isEmpty() && !capturedPw.isEmpty()) {
-                        Log.i(TAG, ">>> 在系统对话框弹出前成功获取 ID/PW");
-                        break;
+                for (int attempt = 0; attempt < 15; attempt++) {
+                    try { Thread.sleep(80); } catch (InterruptedException e) { break; }
+                    // 直接从当前窗口获取，不依赖 getWindows()
+                    AccessibilityNodeInfo freshRoot = getRootInActiveWindow();
+                    if (freshRoot != null) {
+                        String pkg = freshRoot.getPackageName() != null ? freshRoot.getPackageName().toString() : "";
+                        if (isRustDesk(pkg)) {
+                            java.util.ArrayList<String> texts = new java.util.ArrayList<>();
+                            collectScreenContent(freshRoot, texts);
+                            Log.d(TAG, ">>> [确认后] 尝试#" + (attempt+1) + " RustDesk内容: " + texts);
+                            // 尝试解析 ID 和密码
+                            for (int i = 0; i < texts.size(); i++) {
+                                String line = texts.get(i);
+                                if (capturedId.isEmpty()) {
+                                    String id = extractId(line);
+                                    if (!id.isEmpty()) capturedId = id;
+                                }
+                                if (capturedPw.isEmpty()) {
+                                    String pw = extractPasswordFromText(line);
+                                    if (!pw.isEmpty()) capturedPw = pw;
+                                    else if (line.contains("密码") || line.contains("Password") || line.contains("一次性")) {
+                                        for (int j = 1; j <= 5 && (i + j) < texts.size(); j++) {
+                                            String pot = texts.get(i + j).trim();
+                                            if (isValidPassword(pot) && !isUiText(pot)) {
+                                                capturedPw = pot; break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (!capturedId.isEmpty() && !capturedPw.isEmpty()) {
+                                Log.i(TAG, ">>> 在系统对话框弹出前成功获取 ID=" + capturedId + ", PW=" + capturedPw);
+                                freshRoot.recycle();
+                                break;
+                            }
+                        }
+                        freshRoot.recycle();
                     }
                 }
                 transitionTo(Step.WAITING_FOR_SYSTEM_PROJECTION, "等待系统权限");
@@ -1035,6 +1067,14 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
 
         if (!isMonitoringActive()) {
             Log.w(TAG, ">>> checkServiceStarted() 提前返回: 监控不活跃");
+            cancelServiceCheckTimer();
+            return;
+        }
+
+        // 只在 WAITING_FOR_SYSTEM_PROJECTION 或 FINISHED 状态时处理
+        // 其他状态（如 HANDLING_WARNING、SETTINGS_* 等）不应该被打断
+        if (currentStep != Step.WAITING_FOR_SYSTEM_PROJECTION && currentStep != Step.FINISHED) {
+            Log.i(TAG, ">>> checkServiceStarted() 跳过: 当前状态不适合检测服务");
             cancelServiceCheckTimer();
             return;
         }
