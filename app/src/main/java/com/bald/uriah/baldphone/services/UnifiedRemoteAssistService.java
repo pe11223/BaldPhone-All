@@ -852,41 +852,34 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
     }
 
     /**
-     * 自动返回导航：点击共享屏幕按钮后，自动执行两次返回操作回到 BaldPhone。
+     * 自动返回导航：点击共享屏幕按钮后，立即执行返回操作回到 BaldPhone。
      *
-     * MIUI 投屏启动后会冻结主线程，但 performGlobalAction(BACK) 是 Binder IPC，
-     * 可以从任何线程调用。使用 ScheduledExecutorService 在独立线程中执行返回操作。
+     * MIUI 投屏启动后会冻结整个进程（包括所有线程），所以必须在投屏启动前执行返回操作。
+     * performGlobalAction(BACK) 是 Binder IPC，会立即发送到系统，即使进程随后被冻结，
+     * 系统也会处理这些返回操作。
      */
     private void scheduleAutoBackNavigation() {
         Log.i(TAG, ">>> 安排自动返回导航");
 
-        // 使用独立的 Executor 执行返回操作（不受主线程冻结影响）
-        ScheduledExecutorService backExecutor = Executors.newSingleThreadScheduledExecutor();
-
-        // 第一次返回：1.5秒后从投屏界面返回到 RustDesk
-        backExecutor.schedule(() -> {
-            try {
-                Log.i(TAG, ">>> [Executor] 自动返回 #1");
-                performGlobalAction(GLOBAL_ACTION_BACK);
-            } catch (Exception e) {
-                Log.e(TAG, "自动返回 #1 失败", e);
-            }
-        }, 1500, TimeUnit.MILLISECONDS);
-
-        // 第二次返回：2秒后从 RustDesk 返回到 BaldPhone
-        backExecutor.schedule(() -> {
-            try {
-                Log.i(TAG, ">>> [Executor] 自动返回 #2");
-                performGlobalAction(GLOBAL_ACTION_BACK);
-            } catch (Exception e) {
-                Log.e(TAG, "自动返回 #2 失败", e);
-            }
-            // 关闭 executor
-            backExecutor.shutdown();
-        }, 2000, TimeUnit.MILLISECONDS);
-
         // 启动定时检测（作为备用）
         scheduleServiceStartedCheck();
+
+        // 立即执行返回操作（在进程被冻结之前）
+        // 使用独立线程，避免阻塞主线程
+        new Thread(() -> {
+            try {
+                // 等待投屏启动（给系统一点时间处理点击事件）
+                Thread.sleep(800);
+                Log.i(TAG, ">>> [Thread] 自动返回 #1");
+                performGlobalAction(GLOBAL_ACTION_BACK);
+
+                Thread.sleep(500);
+                Log.i(TAG, ">>> [Thread] 自动返回 #2");
+                performGlobalAction(GLOBAL_ACTION_BACK);
+            } catch (Exception e) {
+                Log.e(TAG, "自动返回失败", e);
+            }
+        }).start();
     }
 
     /**
