@@ -1135,6 +1135,25 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
         serviceCheckRetryCount++;
         Log.i(TAG, ">>> 服务启动检测 (" + serviceCheckRetryCount + "/" + MAX_SERVICE_CHECK_RETRIES + ")");
 
+        // 首先检查是否在 RustDesk 中，如果不在共享屏幕标签页，先切换
+        AccessibilityNodeInfo checkRoot = getRootInActiveWindow();
+        if (checkRoot != null) {
+            String checkPkg = checkRoot.getPackageName() != null ? checkRoot.getPackageName().toString() : "";
+            if (isRustDesk(checkPkg) && !isScreenSharingTabActive(checkRoot)) {
+                List<AccessibilityNodeInfo> tabNodes = findByContentDescription(checkRoot, "共享屏幕");
+                for (AccessibilityNodeInfo node : tabNodes) {
+                    if (performClick(node)) {
+                        Log.i(TAG, ">>> checkServiceStarted: 先切换到共享屏幕标签页");
+                        for (AccessibilityNodeInfo n : tabNodes) n.recycle();
+                        checkRoot.recycle();
+                        return; // 等待下一次检测
+                    }
+                }
+                for (AccessibilityNodeInfo n : tabNodes) n.recycle();
+            }
+            checkRoot.recycle();
+        }
+
         // Search all windows for "停止服务" indicating service is running
         List<AccessibilityNodeInfo> stops = findInAllWindows("停止服务");
         if (stops.isEmpty()) stops = findInAllWindows("Stop Service");
