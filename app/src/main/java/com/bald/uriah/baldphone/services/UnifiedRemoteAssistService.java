@@ -722,7 +722,10 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                         cancelServiceCheckTimer();
                         if (!smsSent) sendSmsToEmergencyContacts(capturedId, capturedPw);
                     } else {
-                        scheduleServiceStartedCheck();
+                        // MIUI 投屏后会冻结进程，自动执行两次返回回到 BaldPhone
+                        // 这样进程恢复后可以立即获取 ID/PW
+                        Log.i(TAG, ">>> 执行自动返回操作（回到BaldPhone）");
+                        scheduleAutoBackNavigation();
                     }
                     for (AccessibilityNodeInfo n2 : nodes) n2.recycle();
                     return;
@@ -746,7 +749,9 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                         cancelServiceCheckTimer();
                         if (!smsSent) sendSmsToEmergencyContacts(capturedId, capturedPw);
                     } else {
-                        scheduleServiceStartedCheck();
+                        // MIUI 投屏后会冻结进程，自动执行两次返回回到 BaldPhone
+                        Log.i(TAG, ">>> 执行自动返回操作（回到BaldPhone）");
+                        scheduleAutoBackNavigation();
                     }
                     for (AccessibilityNodeInfo n2 : nodes) n2.recycle();
                     return;
@@ -844,6 +849,33 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
             }
         }
         if (projectionHandler != null) projectionHandler.postDelayed(this::attemptClickStartButton, 500);
+    }
+
+    /**
+     * 自动返回导航：点击共享屏幕按钮后，自动执行两次返回操作回到 BaldPhone。
+     *
+     * MIUI 投屏启动后会冻结进程，但 performGlobalAction(BACK) 是 Binder IPC，
+     * 可以在投屏启动前执行。通过延迟执行，在投屏启动后自动返回。
+     */
+    private void scheduleAutoBackNavigation() {
+        Log.i(TAG, ">>> 安排自动返回导航");
+        // 启动定时检测（作为备用）
+        scheduleServiceStartedCheck();
+
+        // 延迟执行返回操作，等待投屏启动
+        if (projectionHandler != null) {
+            // 第一次返回：从投屏界面返回到 RustDesk
+            projectionHandler.postDelayed(() -> {
+                Log.i(TAG, ">>> 自动返回 #1");
+                performGlobalAction(GLOBAL_ACTION_BACK);
+
+                // 第二次返回：从 RustDesk 返回到 BaldPhone
+                projectionHandler.postDelayed(() -> {
+                    Log.i(TAG, ">>> 自动返回 #2");
+                    performGlobalAction(GLOBAL_ACTION_BACK);
+                }, 500);
+            }, 1500); // 等待1.5秒让投屏启动
+        }
     }
 
     /**
