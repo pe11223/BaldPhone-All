@@ -378,12 +378,25 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
             if (confirmNodes.isEmpty()) confirmNodes = findNodesByTextRecursive(root, "确认");
             if (confirmNodes.isEmpty()) confirmNodes = root.findAccessibilityNodeInfosByText("Confirm");
             if (confirmNodes.isEmpty()) confirmNodes = findNodesByTextRecursive(root, "Confirm");
-            
-            for (AccessibilityNodeInfo node : confirmNodes) if (performClick(node)) { 
-                transitionTo(Step.WAITING_FOR_SYSTEM_PROJECTION, "等待系统权限"); 
+
+            for (AccessibilityNodeInfo node : confirmNodes) if (performClick(node)) {
+                Log.i(TAG, ">>> 点击RustDesk内部确认按钮，等待服务启动...");
+                // 关键：点击确认后，RustDesk 服务会启动并显示 ID/PW
+                // 但系统对话框会很快弹出并覆盖 RustDesk 窗口
+                // 所以我们需要在这个短暂的时间窗口内尝试获取 ID/PW
+                // 使用短延迟多次尝试，在系统对话框弹出前获取
+                for (int attempt = 0; attempt < 10; attempt++) {
+                    try { Thread.sleep(100); } catch (InterruptedException e) { break; }
+                    tryCaptureIdPwFromAllWindows();
+                    if (!capturedId.isEmpty() && !capturedPw.isEmpty()) {
+                        Log.i(TAG, ">>> 在系统对话框弹出前成功获取 ID/PW");
+                        break;
+                    }
+                }
+                transitionTo(Step.WAITING_FOR_SYSTEM_PROJECTION, "等待系统权限");
                 // Cleanup
                 for(AccessibilityNodeInfo n : confirmNodes) n.recycle();
-                return; 
+                return;
             }
             for(AccessibilityNodeInfo n : confirmNodes) n.recycle();
 
@@ -958,13 +971,16 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
         if (!capturedId.isEmpty() && !capturedPw.isEmpty()) return;
         try {
             List<android.view.accessibility.AccessibilityWindowInfo> windows = getWindows();
+            boolean foundRustDesk = false;
             for (android.view.accessibility.AccessibilityWindowInfo window : windows) {
                 AccessibilityNodeInfo wRoot = window.getRoot();
                 if (wRoot == null) continue;
                 String pkg = wRoot.getPackageName() != null ? wRoot.getPackageName().toString() : "";
                 if (isRustDesk(pkg)) {
+                    foundRustDesk = true;
                     java.util.ArrayList<String> texts = new java.util.ArrayList<>();
                     collectScreenContent(wRoot, texts);
+                    Log.d(TAG, ">>> [预捕获] RustDesk窗口内容: " + texts.size() + " 项");
 
                     // 解析 ID
                     for (int i = 0; i < texts.size() && capturedId.isEmpty(); i++) {
@@ -1004,6 +1020,9 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                     }
                 }
                 wRoot.recycle();
+            }
+            if (!foundRustDesk && (capturedId.isEmpty() || capturedPw.isEmpty())) {
+                Log.d(TAG, ">>> [预捕获] 未找到RustDesk窗口，共 " + windows.size() + " 个窗口");
             }
         } catch (Exception e) {
             Log.e(TAG, "tryCaptureIdPwFromAllWindows error", e);
