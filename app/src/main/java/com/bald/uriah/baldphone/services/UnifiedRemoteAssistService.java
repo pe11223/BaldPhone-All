@@ -454,6 +454,22 @@ public class UnifiedRemoteAssistService extends AccessibilityService {
                     }
                 }
                 for (AccessibilityNodeInfo n : tabNodes) n.recycle();
+            } else {
+                // 已在共享屏幕标签页，检测服务是否已启动
+                boolean hasStopButton = !root.findAccessibilityNodeInfosByText("停止服务").isEmpty() ||
+                                        !root.findAccessibilityNodeInfosByText("Stop Service").isEmpty();
+                if (hasStopButton) {
+                    Log.i(TAG, ">>> WAITING_FOR_SYSTEM_PROJECTION: 检测到服务已启动");
+                    transitionTo(Step.FINISHED, "服务已启动");
+                    // 立即获取 ID/PW
+                    traverseAndLog(root);
+                    lastScanTime = System.currentTimeMillis();
+                    if (!capturedId.isEmpty() && !capturedPw.isEmpty()) {
+                        cancelServiceCheckTimer();
+                        if (!smsSent) sendSmsToEmergencyContacts(capturedId, capturedPw);
+                    }
+                    return;
+                }
             }
             if (System.currentTimeMillis() - stateEntryTime > 60000) transitionTo(Step.FINISHED, "系统权限超时");
         }
