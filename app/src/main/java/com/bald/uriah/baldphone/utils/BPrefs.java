@@ -61,6 +61,9 @@ public final class BPrefs {
     public static final String VIBRATION_FEEDBACK_KEY = "VIBRATION_FEEDBACK_KEY";
     public static final boolean VIBRATION_FEEDBACK_DEFAULT_VALUE = true;
 
+    public static final String READ_ON_CLICK_KEY = "READ_ON_CLICK_KEY";
+    public static final boolean READ_ON_CLICK_DEFAULT_VALUE = true;
+
     public static final String THEME_KEY = "THEME_KEY";
     public static final int THEME_DEFAULT_VALUE = Themes.ADAPTIVE;
 

@@ -169,4 +169,9 @@ public class BaldConstraintLayoutButton extends ConstraintLayout implements Bald
         if (vibrationFeedback)
             vibrator.vibrate(D.vibetime);
     }
+
+    @Override
+    public CharSequence getTextForTTS() {
+        return getContentDescription();
+    }
 }

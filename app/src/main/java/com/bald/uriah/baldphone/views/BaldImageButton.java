@@ -164,4 +164,9 @@ public class BaldImageButton extends androidx.appcompat.widget.AppCompatImageVie
         if (vibrationFeedback)
             vibrator.vibrate(D.vibetime);
     }
+
+    @Override
+    public CharSequence getTextForTTS() {
+        return getContentDescription();
+    }
 }

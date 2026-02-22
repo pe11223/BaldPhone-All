@@ -23,7 +23,9 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import com.bald.uriah.baldphone.utils.BPrefs;
 import com.bald.uriah.baldphone.utils.BaldToast;
+import com.bald.uriah.baldphone.utils.BaldTTS;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,8 @@ public interface BaldButtonInterface {
     void baldPerformClick();
 
     void vibrate();
+
+    CharSequence getTextForTTS();
 
     class BaldButtonTouchListener implements View.OnTouchListener {
         private final BaldButtonInterface v;
@@ -101,6 +105,10 @@ public interface BaldButtonInterface {
                     isLongPressHandlerActivated = false;
                     return consumeOthers(v, event);
                 } else {
+                    // TTS on short click
+                    if (v instanceof View && BPrefs.get(v.getContext()).getBoolean(BPrefs.READ_ON_CLICK_KEY, BPrefs.READ_ON_CLICK_DEFAULT_VALUE)) {
+                        BaldTTS.getInstance(v.getContext()).speak(this.v.getTextForTTS());
+                    }
                     BaldToast.longer(v.getContext());
                     return consumeOthers(v, event);
                 }

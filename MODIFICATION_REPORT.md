@@ -87,9 +87,59 @@
 - **Problem:** Text in the new large buttons ("Preview" and "Leave") was aligned to the top-left corner instead of being centered.
 - **Fix:** Added `android:gravity="center"` to both `BaldButton` elements in `item_family_current.xml`. `BaldButton` extends `AppCompatTextView`, so it requires explicit gravity setting when used with custom backgrounds/dimensions.
 
-**Issue 12: Invisible Dialog Buttons**
-- **Problem:** The confirmation dialog for leaving/deleting a family had invisible buttons (system default style conflict).
-- **Fix:** Replaced the system `AlertDialog.Builder` with the app's custom `BDB` (Bald Dialog Box) in `FamilyAlbumSettingsActivity`. This ensures the dialog uses the correct BaldPhone styling (`BDialog`) with visible and accessible "Yes"/"No" buttons.
+**Issue 13: TTS Initialization Failed (Status -1)**
+- **Problem:** `BaldTTS` initialization failed with status -1 on MIUI (Android 11+). This is `TextToSpeech.ERROR`.
+- **Cause:** Android 11 (API 30) introduced package visibility restrictions. The app couldn't "see" the system's TTS service to bind to it because it wasn't declared in `<queries>`.
+- **Fix:** Added `<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>` to `AndroidManifest.xml`. This allows the app to discover and bind to the device's Text-to-Speech engine.
+
+## New Feature: Read on Click (TTS)
+
+**Objective:**
+Implement a feature where clicking any button (especially on the Home Screen like WeChat, Phone, etc.) reads out its text label using Text-to-Speech (TTS).
+
+**Implementation:**
+1.  **Backend:**
+    -   Created `com.bald.uriah.baldphone.utils.BaldTTS`: A singleton helper to manage Android's `TextToSpeech` engine.
+    -   Initialized `BaldTTS` in `BaldPhone.java` application start.
+2.  **Configuration:**
+    -   Added `READ_ON_CLICK_KEY` to `BPrefs.java` (defaulting to `true`) to control this feature.
+3.  **UI Integration:**
+    -   Modified `BaldButton.java` (standard text buttons): Reads the button text on click.
+    -   Modified `BaldLinearLayoutButton.java` (covers `BaldPictureTextButton`): Reads text from the internal TextView or content description.
+    -   Modified `BaldFrameLayoutButton.java` (covers `FirstPageAppIcon` - Home Screen icons): Reads text from the app label or content description.
+
+**Interaction Logic:**
+-   **Long Presses Enabled (Default):**
+    -   **Short Click:** Speaks the text AND shows "Press Longer" hint.
+    -   **Long Click:** Executes the action (e.g., opens app).
+- **Long Presses Disabled:**
+    -   **Click:** Speaks the text AND executes the action immediately.
+
+**Fixing TTS No Sound Issue (Touch Handling):**
+- **Problem:** `BaldButton` uses a custom `BaldButtonTouchListener` when "Long Presses Shorter" (default) is enabled. This listener bypassed the standard `onClick` method where I initially added the TTS logic.
+- **Fix:** 
+    1. Added `getTextForTTS()` method to `BaldButtonInterface`.
+    2. Implemented `getTextForTTS()` in `BaldButton`, `BaldLinearLayoutButton`, and `BaldFrameLayoutButton`.
+    3. Updated `BaldButtonTouchListener.onTouch` (in `BaldButtonInterface.java`) to call `BaldTTS.speak(v.getTextForTTS())` when a short press (`ACTION_UP` without long press activation) is detected.
+    4. This ensures TTS works even when the button shows the "Press Longer" toast.
+
+**Fixing TTS on Second Home Screen & App List:**
+- **Problem:** "Main screen second page" (often the App Grid or Favorites) didn't read text because the buttons weren't standard `BaldButton` or `BaldPictureTextButton`, but custom `BaldLinearLayoutButton` instances (inflated from `home_screen_app_view.xml`) or RecyclerView items.
+- **Fix:** 
+    1. Updated `BaldLinearLayoutButton.getTextForTTS()` to intelligently search for a child `TextView` if no specific text property is found. This covers `home_screen_app_view.xml` which contains a `TextView` named `et_name`.
+    2. Updated `AppsRecyclerViewAdapter` (All Apps list) to manually call `BaldTTS.speak()` in its `onClick` handler, as RecyclerView items often bypass the custom View class click logic.
+
+**Fixing Settings Items & Family Album Buttons:**
+- **Problem 1:** "Second page main screen settings options cannot be read out". `SettingsActivity` uses `settings_item.xml` with `BaldFrameLayoutButton`. The button didn't know how to extract text from the child `TextView`.
+- **Fix 1:** Updated `BaldFrameLayoutButton.getTextForTTS()` to search for a child `TextView` (fallback mechanism), similar to `BaldLinearLayoutButton`. This allows settings items to be read.
+    - **Optimization:** Improved the search to be recursive (`findTextRecursive`), ensuring deeply nested text views are also found.
+- **Problem 2:** "Family album settings... buttons need long press to trigger". User wanted consistency (read on short, click on long) and TTS support for these buttons.
+- **Fix 2:** Replaced standard Android `Button` widgets in `activity_family_album_settings.xml` with `BaldButton`. This automatically enables BaldPhone's touch behavior (TTS, Long Press Guard) and consistent styling.
+
+**编译验证：递归查找修复**
+- **Issue:** 之前 `getTextForTTS` 仅查找一层子视图，导致设置项（Layout嵌套较深或顺序问题）无法读取。
+- **Fix:** 在 `BaldFrameLayoutButton` 中实现了 `findTextRecursive` 方法，确保能找到并读取任何深度的子 `TextView`。
+- **Result:** 运行 `./gradlew :app:assembleDebug -x lint -x test` 编译成功 (BUILD SUCCESSFUL)。确认修复已生效。
 
 **编译验证：语法与结构修复**
 - **Issue:** 首次尝试添加 `showFullScreenQr` 时导致文件结构混乱（方法嵌套在循环中），导致编译失败。

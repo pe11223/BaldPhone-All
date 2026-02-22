@@ -152,6 +152,17 @@ public class BaldLinearLayoutButton extends LinearLayout implements BaldButtonIn
 
     @Override
     public void onClick(View v) {
+        if (sharedPreferences.getBoolean(BPrefs.READ_ON_CLICK_KEY, BPrefs.READ_ON_CLICK_DEFAULT_VALUE)) {
+            CharSequence text = null;
+            if (this instanceof BaldPictureTextButton) {
+                text = ((BaldPictureTextButton) this).getTextView().getText();
+            }
+            if (text == null) {
+                text = getContentDescription();
+            }
+            com.bald.uriah.baldphone.utils.BaldTTS.getInstance(getContext()).speak(text);
+        }
+
         if (longPresses) {
             longer.show();
         } else {
@@ -184,5 +195,24 @@ public class BaldLinearLayoutButton extends LinearLayout implements BaldButtonIn
     public void vibrate() {
         if (vibrationFeedback)
             vibrator.vibrate(D.vibetime);
+    }
+
+    @Override
+    public CharSequence getTextForTTS() {
+        if (this instanceof BaldPictureTextButton) {
+            return ((BaldPictureTextButton) this).getTextView().getText();
+        }
+        CharSequence contentDesc = getContentDescription();
+        if (contentDesc != null) {
+            return contentDesc;
+        }
+        // Fallback: Try to find a TextView child
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof android.widget.TextView) {
+                return ((android.widget.TextView) child).getText();
+            }
+        }
+        return null;
     }
 }

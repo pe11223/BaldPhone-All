@@ -52,6 +52,7 @@ public class BaldPhone extends Application {
             Log.e(TAG, e.getMessage());
             e.printStackTrace();
         }
+        com.bald.uriah.baldphone.utils.BaldTTS.getInstance(this);
         S.sendVersionInfo(this);
     }
 

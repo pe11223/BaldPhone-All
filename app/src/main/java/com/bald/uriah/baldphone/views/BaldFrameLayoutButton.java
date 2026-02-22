@@ -28,6 +28,7 @@ import androidx.annotation.Nullable;
 import com.bald.uriah.baldphone.R;
 import com.bald.uriah.baldphone.utils.BPrefs;
 import com.bald.uriah.baldphone.utils.BaldToast;
+import com.bald.uriah.baldphone.utils.BaldTTS;
 import com.bald.uriah.baldphone.utils.D;
 
 /**
@@ -131,6 +132,11 @@ public class BaldFrameLayoutButton extends FrameLayout implements BaldButtonInte
 
     @Override
     public void onClick(View v) {
+        if (sharedPreferences.getBoolean(BPrefs.READ_ON_CLICK_KEY, BPrefs.READ_ON_CLICK_DEFAULT_VALUE)) {
+            CharSequence text = getTextForTTS();
+            com.bald.uriah.baldphone.utils.BaldTTS.getInstance(getContext()).speak(text);
+        }
+
         if (longPresses) {
             longer.show();
         } else {
@@ -163,5 +169,34 @@ public class BaldFrameLayoutButton extends FrameLayout implements BaldButtonInte
     public void vibrate() {
         if (vibrationFeedback)
             vibrator.vibrate(D.vibetime);
+    }
+
+    @Override
+    public CharSequence getTextForTTS() {
+        if (this instanceof FirstPageAppIcon) {
+            return ((FirstPageAppIcon) this).getText();
+        }
+        CharSequence contentDesc = getContentDescription();
+        if (contentDesc != null && contentDesc.length() > 0) {
+            return contentDesc;
+        }
+        
+        return findTextRecursive(this);
+    }
+
+    private CharSequence findTextRecursive(View v) {
+        if (v instanceof android.widget.TextView) {
+            CharSequence text = ((android.widget.TextView) v).getText();
+            if (text != null && text.length() > 0) return text;
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) v;
+            int count = vg.getChildCount();
+            for (int i = 0; i < count; i++) {
+                CharSequence found = findTextRecursive(vg.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 }

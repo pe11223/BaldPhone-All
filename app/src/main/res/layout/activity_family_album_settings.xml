@@ -127,20 +127,24 @@
                     android:text="@string/add_family"
                     android:textStyle="bold" />
 
-                <Button
+                <com.bald.uriah.baldphone.views.BaldButton
                     android:id="@+id/btn_add_family"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
+                    android:background="@drawable/style_for_buttons_rectangle"
+                    android:gravity="center"
                     android:minHeight="64dp"
                     android:text="@string/scan_qr_code"
                     android:textSize="20sp" />
 
-                <Button
+                <com.bald.uriah.baldphone.views.BaldButton
                     android:id="@+id/btn_manual_config"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="32dp"
+                    android:background="@drawable/style_for_buttons_rectangle"
+                    android:gravity="center"
                     android:minHeight="64dp"
                     android:text="@string/or_configure_manually"
                     android:textSize="20sp" />

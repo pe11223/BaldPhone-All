@@ -208,6 +208,15 @@ public class AppsRecyclerViewAdapter extends ModularRecyclerView.ModularAdapter<
 
         @Override
         public void onClick(View v) {
+            if (BPrefs.get(activity).getBoolean(BPrefs.READ_ON_CLICK_KEY, BPrefs.READ_ON_CLICK_DEFAULT_VALUE)) {
+                try {
+                    String label = ((App) dataList.get(getAdapterPosition())).getLabel();
+                    com.bald.uriah.baldphone.utils.BaldTTS.getInstance(activity).speak(label);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+
             if (lastView != null)
                 lastView.setClicked(false);
             AppsRecyclerViewAdapter.this.index = getAdapterPosition();

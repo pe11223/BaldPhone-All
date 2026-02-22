@@ -130,6 +130,10 @@ public class BaldButton extends androidx.appcompat.widget.AppCompatTextView impl
 
     @Override
     public void onClick(View v) {
+        if (sharedPreferences.getBoolean(BPrefs.READ_ON_CLICK_KEY, BPrefs.READ_ON_CLICK_DEFAULT_VALUE)) {
+            com.bald.uriah.baldphone.utils.BaldTTS.getInstance(getContext()).speak(getText());
+        }
+
         if (longPresses) {
             longer.show();
         } else {
@@ -162,5 +166,10 @@ public class BaldButton extends androidx.appcompat.widget.AppCompatTextView impl
     public void vibrate() {
         if (vibrationFeedback)
             vibrator.vibrate(D.vibetime);
+    }
+
+    @Override
+    public CharSequence getTextForTTS() {
+        return getText();
     }
 }

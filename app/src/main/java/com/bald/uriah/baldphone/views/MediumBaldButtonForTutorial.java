@@ -61,4 +61,9 @@ public class MediumBaldButtonForTutorial extends androidx.appcompat.widget.AppCo
         super.setOnTouchListener(new BaldButtonTouchListener(this));
 
     }
+
+    @Override
+    public CharSequence getTextForTTS() {
+        return getText();
+    }
 }
