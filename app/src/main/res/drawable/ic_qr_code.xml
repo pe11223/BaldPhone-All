@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- QR code scanner icon -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9.5,6.5v3h-3v-3H9.5M11,5H5v6h6V5L11,5zM9.5,14.5v3h-3v-3H9.5M11,13H5v6h6V13L11,13zM17.5,6.5v3h-3v-3H17.5M19,5h-6v6h6V5L19,5zM13,13h1.5v1.5H13V13zM14.5,14.5H16V16h-1.5V14.5zM16,13h1.5v1.5H16V13zM13,16h1.5v1.5H13V16zM14.5,17.5H16V19h-1.5V17.5zM16,16h1.5v1.5H16V16zM17.5,14.5H19V16h-1.5V14.5zM17.5,17.5H19V19h-1.5V17.5zM22,7h-2V4c0,-0.55 -0.45,-1 -1,-1h-3V1h3c1.65,0 3,1.35 3,3V7zM20,20v-3h2v3c0,1.65 -1.35,3 -3,3h-3v-2h3c0.55,0 1,-0.45 1,-1zM1,20v-3h2v3c0,0.55 0.45,1 1,1h3v2H4C2.35,23 1,21.65 1,20zM4,1h3v2H4C3.45,3 3,3.45 3,4v3H1V4C1,2.35 2.35,1 4,1z"/>
+</vector>

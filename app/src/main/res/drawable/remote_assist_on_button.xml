@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monitor/Screen -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,22h72c2.2,0 4,1.8 4,4v42c0,2.2 -1.8,4 -4,4H18c-2.2,0 -4,-1.8 -4,-4V26C14,23.8 15.8,22 18,22z" />
+
+    <!-- Screen inner -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M20,28h68v38H20z" />
+
+    <!-- Person icon on screen -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,38m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,58c0,-8.8 7.2,-16 16,-16s16,7.2 16,16" />
+
+    <!-- Remote signal waves -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M85,45c3,0 5,2 5,5s-2,5 -5,5" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M85,35c8,0 15,7 15,15s-7,15 -15,15" />
+
+    <!-- Stand base -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,76h32v4H38z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,80h16v6H46z" />
+
+</vector>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center"
+    android:background="#FFEBEE"
+    tools:context=".AlarmActivity">
+
+    <!-- 报警图标 -->
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@android:drawable/ic_dialog_alert"
+        android:tint="#D32F2F"
+        android:layout_marginBottom="32dp" />
+
+    <!-- 报警标题 -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⚠️ 跌倒报警"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:textColor="#D32F2F"
+        android:layout_marginBottom="16dp" />
+
+    <!-- 报警信息 -->
+    <TextView
+        android:id="@+id/tv_alarm_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="检测到跌倒!\n系统已自动触发报警。"
+        android:textSize="18sp"
+        android:textColor="#212121"
+        android:gravity="center"
+        android:lineSpacingExtra="8dp"
+        android:layout_marginBottom="48dp" />
+
+    <!-- 按钮容器 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- 停止报警按钮 -->
+        <Button
+            android:id="@+id/btn_stop_alarm"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="我已安全 - 停止报警"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:backgroundTint="#4CAF50"
+            android:layout_marginBottom="16dp" />
+
+        <!-- 呼叫紧急联系人按钮 -->
+        <Button
+            android:id="@+id/btn_call_emergency"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="呼叫紧急联系人"
+            android:textSize="18sp"
+            android:textColor="@android:color/white"
+            android:backgroundTint="#2196F3"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+    </LinearLayout>
+
+    <!-- 闪烁动画提示 -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="bottom|center_horizontal"
+        android:text="系统正在发送短信给紧急联系人..."
+        android:textSize="14sp"
+        android:textColor="#757575"
+        android:layout_marginTop="32dp" />
+
+</LinearLayout>
