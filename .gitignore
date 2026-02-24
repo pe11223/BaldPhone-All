@@ -39,3 +39,8 @@ proguard/
 
 # Claude
 .claude/
+
+# Datasets and large model files
+*.pkl
+*.h5
+*.tflite
