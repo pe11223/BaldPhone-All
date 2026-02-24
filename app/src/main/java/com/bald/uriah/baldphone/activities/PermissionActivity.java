@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.Manifest.permission.ACTIVITY_RECOGNITION;
 import static android.Manifest.permission.CALL_PHONE;
 import static android.Manifest.permission.CAMERA;
@@ -238,6 +239,11 @@ public class PermissionActivity extends BaldActivity {
                     permissionItemList.add(
                             new SimplePermissionItem(ACTIVITY_RECOGNITION, getString(R.string.activity_recognition), getString(R.string.activity_recognition_subtext)));
             }
+        }
+        if ((requiredPermissions & PERMISSION_ACCESS_FINE_LOCATION) != 0) {
+            if (ActivityCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) != PERMISSION_GRANTED)
+                permissionItemList.add(
+                        new SimplePermissionItem(ACCESS_FINE_LOCATION, getString(R.string.location), getString(R.string.fall_detection_settings_subtext)));
         }
 
     }

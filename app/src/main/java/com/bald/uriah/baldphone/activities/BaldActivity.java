@@ -54,6 +54,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
+import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.Manifest.permission.ACTIVITY_RECOGNITION;
 import static android.Manifest.permission.CALL_PHONE;
 import static android.Manifest.permission.CAMERA;
@@ -88,7 +89,8 @@ public abstract class BaldActivity extends AppCompatActivity implements SensorEv
             PERMISSION_REQUEST_INSTALL_PACKAGES = 0b1000000000,
             PERMISSION_SYSTEM_ALERT_WINDOW = 0b1000000000000,
             PERMISSION_SEND_SMS = 0b10000000000000,
-            PERMISSION_ACTIVITY_RECOGNITION = 0b100000000000000;
+            PERMISSION_ACTIVITY_RECOGNITION = 0b100000000000000,
+            PERMISSION_ACCESS_FINE_LOCATION = 0b1000000000000000;
 
     public boolean testing = false;
     public boolean colorful;
@@ -200,6 +202,10 @@ public abstract class BaldActivity extends AppCompatActivity implements SensorEv
                 if (ActivityCompat.checkSelfPermission(activity, ACTIVITY_RECOGNITION) != PERMISSION_GRANTED)
                     return false;
             }
+        }
+        if ((requiredPermissions & PERMISSION_ACCESS_FINE_LOCATION) != 0) {
+            if (ActivityCompat.checkSelfPermission(activity, ACCESS_FINE_LOCATION) != PERMISSION_GRANTED)
+                return false;
         }
         return true;
     }

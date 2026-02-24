@@ -543,6 +543,6 @@ public class HomeScreenActivity extends BaldActivity {
 
     @Override
     protected int requiredPermissions() {
-        return PERMISSION_NONE;
+        return PERMISSION_ACCESS_FINE_LOCATION | PERMISSION_ACTIVITY_RECOGNITION;
     }
 }
