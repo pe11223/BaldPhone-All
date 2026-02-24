@@ -39,6 +39,10 @@
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Hardware features declaration -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <!-- Android 13+ notification permission -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -55,8 +59,6 @@
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-
-    <permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
 
     <!-- Android 11+ package visibility: allow querying installed apps -->
     <queries>
@@ -92,6 +94,12 @@
         android:supportsRtl="true"
         android:theme="@style/bald_light"
         tools:ignore="UnusedAttribute">
+
+        <!-- AMap (Gaode Map) API Key -->
+        <!-- TODO: Replace with your actual AMap API Key -->
+        <meta-data
+            android:name="com.amap.api.v2.apikey"
+            android:value="d7a2ed7e20d164d51d062d3670f580a8" />
 
 
         <activity

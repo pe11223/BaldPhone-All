@@ -48,6 +48,10 @@ public class AMapLocationHelper implements AMapLocationListener {
 
     private void initLocation() {
         try {
+            // AMap Privacy Compliance (Required for newer SDK versions)
+            AMapLocationClient.updatePrivacyShow(context, true, true);
+            AMapLocationClient.updatePrivacyAgree(context, true);
+
             // Initialize location client
             locationClient = new AMapLocationClient(context);
             locationClient.setLocationListener(this);

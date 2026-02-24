@@ -51,26 +51,34 @@ public class FallTestReceiver extends BroadcastReceiver {
         switch (action) {
             case "TEST_FALL":
                 serviceIntent = FallDetectionService.getTestFallIntent(context);
-                context.startService(serviceIntent);
+                startServiceCompat(context, serviceIntent);
                 break;
 
             case "TEST_ML":
                 serviceIntent = FallDetectionService.getTestMLIntent(context);
-                context.startService(serviceIntent);
+                startServiceCompat(context, serviceIntent);
                 break;
 
             case "STATUS":
                 serviceIntent = FallDetectionService.getStatusIntent(context);
-                context.startService(serviceIntent);
+                startServiceCompat(context, serviceIntent);
                 break;
 
             case "CANCEL":
                 serviceIntent = FallDetectionService.getCancelIntent(context);
-                context.startService(serviceIntent);
+                startServiceCompat(context, serviceIntent);
                 break;
 
             default:
                 Log.w(TAG, "Unknown action: " + action);
+        }
+    }
+
+    private void startServiceCompat(Context context, Intent intent) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            context.startForegroundService(intent);
+        } else {
+            context.startService(intent);
         }
     }
 }
