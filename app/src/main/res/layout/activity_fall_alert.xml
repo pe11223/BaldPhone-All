@@ -19,40 +19,49 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#B3000000"
-    android:padding="32dp">
+    android:background="#E6000000"
+    android:padding="16dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/settings_divider"
-        android:padding="32dp"
+        android:background="@drawable/rounded_background"
+        android:padding="24dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_percent="0.9">
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/title_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/fall_alert_title"
-            android:textColor="@android:color/holo_red_dark"
-            android:textSize="@dimen/huge"
-            android:textStyle="bold"
+        <ImageView
+            android:id="@+id/warning_icon"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:src="@drawable/emergency"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
+            android:id="@+id/title_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/fall_alert_title"
+            android:textColor="@android:color/holo_red_dark"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/warning_icon" />
+
+        <TextView
             android:id="@+id/countdown_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="8dp"
             android:text="25"
             android:textColor="@android:color/black"
-            android:textSize="72sp"
+            android:textSize="84sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -62,7 +71,7 @@
             android:id="@+id/message_text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="@string/fall_alert_message"
             android:textColor="@android:color/black"
@@ -73,13 +82,14 @@
 
         <com.bald.uriah.baldphone.views.BaldLinearLayoutButton
             android:id="@+id/im_okay_button"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/style_for_buttons_green"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/message_text"
-            app:layout_constraintWidth_percent="0.7">
+            app:layout_constraintTop_toBottomOf="@id/message_text">
 
             <TextView
                 android:layout_width="match_parent"
@@ -87,7 +97,7 @@
                 android:gravity="center"
                 android:text="@string/i_am_okay"
                 android:textColor="@android:color/white"
-                android:textSize="@dimen/large"
+                android:textSize="36sp"
                 android:textStyle="bold" />
         </com.bald.uriah.baldphone.views.BaldLinearLayoutButton>
 
